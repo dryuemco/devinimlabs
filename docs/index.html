@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devinim Labs</title>
+<meta name="description" content="Devinim Labs, üretim hatları ve robot hücreleri için simülasyon ve sanal gerçeklik eğitim yazılımı geliştirir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one left-aligned column, 1040px wide. Hero pairs the offer with a
+   moving two-link arm; everything after it is plain text in rows. */
+:root {
+  --bg: #F2F4F3;
+  --surface: #FFFFFF;
+  --ink: #16211F;
+  --muted: #56635F;
+  --line: #D3DAD7;
+  --accent: #0B6B5C;
+  --on-accent: #FFFFFF;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101615;
+    --surface: #182120;
+    --ink: #E6ECEA;
+    --muted: #9BA9A5;
+    --line: #2B3634;
+    --accent: #55BBA7;
+    --on-accent: #0C1413;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101615;
+  --surface: #182120;
+  --ink: #E6ECEA;
+  --muted: #9BA9A5;
+  --line: #2B3634;
+  --accent: #55BBA7;
+  --on-accent: #0C1413;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, .button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+h1, h2, h3 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+
+/* Header */
+.top {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  justify-content: space-between; gap: 8px 32px;
+  padding-top: 28px; padding-bottom: 28px;
+}
+.mark {
+  font-family: var(--display); font-weight: 600; font-size: 22px;
+  color: var(--ink); text-decoration: none; letter-spacing: 0.01em;
+}
+.top nav { display: flex; flex-wrap: wrap; gap: 6px 26px; }
+.top nav a { color: var(--muted); text-decoration: none; font-size: 16px; }
+.top nav a:hover { color: var(--ink); text-decoration: underline; }
+
+.lang {
+  font: inherit; font-size: 15px; color: var(--ink); background: transparent;
+  border: 1px solid var(--line); border-radius: 4px; padding: 4px 12px; cursor: pointer;
+}
+.lang:hover { border-color: var(--ink); }
+.lang:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.top nav { align-items: baseline; }
+
+/* Hero */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 48px; align-items: center;
+  padding-top: 40px; padding-bottom: 72px;
+}
+.hero h1 { font-size: clamp(36px, 5.6vw, 60px); line-height: 1.06; letter-spacing: -0.01em; }
+.hero .lead { margin-top: 22px; font-size: 19px; color: var(--muted); max-width: 34em; }
+.hero .actions { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; }
+.button {
+  display: inline-block; background: var(--accent); color: var(--on-accent);
+  font-weight: 500; text-decoration: none; padding: 12px 22px; border-radius: 4px;
+}
+.button:hover { filter: brightness(1.08); }
+.figure { margin: 0; min-width: 0; }
+.figure canvas {
+  display: block; width: 100%; aspect-ratio: 1 / 1;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+}
+.figure figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
+
+/* Sections */
+.block { border-top: 1px solid var(--line); padding-top: 56px; padding-bottom: 64px; }
+.block h2 { font-size: clamp(26px, 3.4vw, 34px); line-height: 1.15; }
+.block .intro { margin-top: 14px; color: var(--muted); max-width: 38em; }
+
+.steps {
+  list-style: none; margin: 36px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px;
+  counter-reset: step;
+}
+.steps li { counter-increment: step; border-top: 2px solid var(--ink); padding-top: 14px; }
+.steps li::before {
+  content: counter(step); display: block;
+  font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1;
+  color: var(--accent); font-variant-numeric: tabular-nums;
+}
+.steps h3 { font-size: 20px; margin-top: 10px; }
+.steps .when { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.steps p.what { margin-top: 10px; font-size: 16px; }
+
+.handover { margin-top: 44px; max-width: 38em; }
+.handover h3 { font-size: 20px; }
+.handover ul { margin: 12px 0 0; padding-left: 20px; }
+.handover li { margin-top: 6px; }
+
+.rows { margin: 32px 0 0; }
+.rows div {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 40px;
+  padding: 20px 0; border-top: 1px solid var(--line);
+}
+.rows dt { font-family: var(--display); font-weight: 600; font-size: 20px; line-height: 1.25; }
+.rows dd { margin: 0; color: var(--muted); max-width: 36em; }
+
+.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 56px; margin-top: 28px; }
+.about p + p { margin-top: 14px; }
+.about h3 { font-size: 20px; }
+.about ul { margin: 12px 0 0; padding-left: 20px; }
+.about li { margin-top: 8px; }
+
+.contact .address {
+  display: inline-block; margin-top: 24px;
+  font-family: var(--display); font-weight: 600;
+  font-size: clamp(24px, 4.4vw, 40px); overflow-wrap: anywhere;
+}
+.contact .note { margin-top: 16px; color: var(--muted); max-width: 36em; }
+
+footer { border-top: 1px solid var(--line); padding-top: 24px; padding-bottom: 40px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 20px; padding-bottom: 56px; }
+  .figure { max-width: 420px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .wrap { padding: 0 18px; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .rows div { grid-template-columns: minmax(0, 1fr); }
+  .block { padding-top: 44px; padding-bottom: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="mark" href="#ust" id="ust">Devinim Labs</a>
+  <nav aria-label="Sayfa bölümleri" id="menu">
+    <a href="#pilot" data-i18n="nav1">Pilot çalışma</a>
+    <a href="#alanlar" data-i18n="nav2">Hizmet alanları</a>
+    <a href="#hakkinda" data-i18n="nav3">Hakkında</a>
+    <a href="#iletisim" data-i18n="nav4">İletişim</a>
+    <button type="button" class="lang" id="dil" lang="en">English</button>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div>
+      <h1 data-i18n="h1">Operatör eğitimini üretimi durdurmadan yapın</h1>
+      <p class="lead" data-i18n="lead">Devinim Labs, üretim hatları ve robot hücreleri için simülasyon ve sanal gerçeklik tabanlı eğitim yazılımı geliştirir. Operatörleriniz yeni bir istasyonu, makine ve malzeme riske girmeden, hattın birebir modeli üzerinde öğrenir.</p>
+      <div class="actions">
+        <a class="button" href="#iletisim" data-i18n="cta1">Görüşme talep edin</a>
+        <a href="#pilot" data-i18n="cta2">Pilot çalışmanın adımları</a>
+      </div>
+    </div>
+    <figure class="figure">
+      <canvas id="kol" role="img" aria-label="İki eksenli bir robot kolunun sekiz biçimli bir yolu izlediği çizim"></canvas>
+      <figcaption data-i18n="cap">İki eksenli bir robot kolunun planlanan yolu izlemesi. Eklem açıları tarayıcınızda gerçek zamanlı hesaplanır.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap block" id="pilot">
+    <h2 data-i18n="p_h">İki aydan kısa süren pilot çalışma</h2>
+    <p class="intro" data-i18n="p_i">İlk projede bütün tesisi modellemeyiz. Eğitim süresinin en uzun ya da hata maliyetinin en yüksek olduğu tek bir istasyonla başlarız ve çalışan uygulamayı iki aydan kısa sürede teslim ederiz. Pilotun sonunda elinizde ölçülmüş sonuçlar olur ve kapsamı genişletme kararını bu verilere bakarak verirsiniz.</p>
+    <ol class="steps">
+      <li>
+        <h3 data-i18n="s1h">Keşif</h3>
+        <p class="what" data-i18n="s1t">İstasyonu yerinde inceler, eğitim senaryosunu ve başarı ölçütlerini sizinle birlikte belirleriz.</p>
+      </li>
+      <li>
+        <h3 data-i18n="s2h">Modelleme</h3>
+        <p class="what" data-i18n="s2t">İstasyonun üç boyutlu modelini ve iş adımlarını hazırlarız. Mevcut CAD verileriniz varsa model onlardan üretilir.</p>
+      </li>
+      <li>
+        <h3 data-i18n="s3h">Senaryo</h3>
+        <p class="what" data-i18n="s3t">Standart iş akışını, sık karşılaşılan operatör hatalarını ve acil durum prosedürlerini simülasyona işleriz.</p>
+      </li>
+      <li>
+        <h3 data-i18n="s4h">Saha denemesi</h3>
+        <p class="what" data-i18n="s4t">Operatörleriniz uygulamayı kullanır. Görev süresi ve hata sayısı her operatör için kaydedilir ve raporlanır.</p>
+      </li>
+    </ol>
+    <div class="handover">
+      <h3 data-i18n="d_h">Teslim edilenler</h3>
+      <ul>
+        <li data-i18n="d1">Sanal gerçeklik gözlüğünde veya bilgisayar ekranında çalışan eğitim uygulaması</li>
+        <li data-i18n="d2">Operatör bazında görev süresi ve hata kayıtlarını içeren sonuç raporu</li>
+        <li data-i18n="d3">Kurulum ve kullanım kılavuzu ile eğitmenleriniz için uygulamalı bir oturum</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap block" id="alanlar">
+    <h2 data-i18n="a_h">Hizmet alanları</h2>
+    <dl class="rows">
+      <div>
+        <dt data-i18n="a1h">Simülasyon ve dijital ikiz</dt>
+        <dd data-i18n="a1t">Hat, hücre veya tek makine ölçeğinde modelleme. Yeni bir yerleşim ya da süreç değişikliği, yatırım yapılmadan önce sanal ortamda sınanır.</dd>
+      </div>
+      <div>
+        <dt data-i18n="a2h">Sanal ve artırılmış gerçeklik</dt>
+        <dd data-i18n="a2t">Operatör eğitimi, bakım yönergeleri ve uzaktan destek uygulamaları. Meta Quest ve benzeri gözlükleri destekleriz.</dd>
+      </div>
+      <div>
+        <dt data-i18n="a3h">Robotik yazılım</dt>
+        <dd data-i18n="a3t">ROS 2 tabanlı kontrol yazılımı, robot kolu programlama ve insanla aynı alanda çalışan robotlar için güvenlik katmanları.</dd>
+      </div>
+      <div>
+        <dt data-i18n="a4h">Yapay zekâ ve test</dt>
+        <dd data-i18n="a4t">Dil modeli tabanlı araçların mevcut sistemlerinize entegrasyonu ve bu araçların ürettiği robot kodunun güvenlik testi.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="wrap block" id="hakkinda">
+    <h2 data-i18n="h_h">Hakkında</h2>
+    <div class="about">
+      <div>
+        <p data-i18n="h_p1">Devinim Labs, Dr. Yunus Emre Çoğurcu tarafından yürütülen bir mühendislik stüdyosudur. Çoğurcu, doktorasını 2024 yılında Sheffield Üniversitesi'nde, insan ile robotun aynı alanda güvenli çalışması için artırılmış gerçeklik üzerine tamamladı ve ardından Norveç Bilim ve Teknoloji Üniversitesi'nde (NTNU) doktora sonrası araştırmacı olarak çalıştı.</p>
+        <p data-i18n="h_p2">Halen Çukurova Üniversitesi Bilgisayar Mühendisliği Bölümü'nde ders veriyor ve Hibrit Gerçeklik ve Robotik Araştırma Laboratuvarı'nı yönetiyor. Stüdyo Adana'dadır.</p>
+      </div>
+      <div>
+        <h3 data-i18n="r_h">Araştırma geçmişinden örnekler</h3>
+        <ul>
+          <li data-i18n="r1">Bir robot kolunun sanal gerçeklik gözlüğü üzerinden uzaktan kullanımı</li>
+          <li data-i18n="r2">İnsanla fiziksel temas hâlinde çalışan bir robot için dijital ikiz görselleştirmeleri</li>
+          <li data-i18n="r3">Meta Quest 3 üzerinde çalışan özel eğitim uygulaması</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block contact" id="iletisim">
+    <h2 data-i18n="c_h">İletişim</h2>
+    <p class="intro" data-i18n="c_i">İstasyonunuzu ve eğitimde yaşadığınız güçlüğü birkaç cümleyle yazmanız yeterli. İki iş günü içinde yanıt verir, yirmi dakikalık bir ön görüşme planlarız.</p>
+    <a class="address" href="mailto:yunus@devinimlabs.com">yunus@devinimlabs.com</a>
+    <p class="note" data-i18n="c_n">Ön görüşme ücretsizdir ve herhangi bir yükümlülük doğurmaz.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p data-i18n="foot">Devinim Labs, Adana</p>
+</footer>
+
+<script>
+(function () {
+  var EN = {
+    nav1: "Pilot project", nav2: "Services", nav3: "About", nav4: "Contact",
+    h1: "Train operators without stopping the line",
+    lead: "Devinim Labs builds simulation and virtual reality training software for production lines and robot cells. Your operators learn a new station on an exact model of the line, with no machine or material at risk.",
+    cta1: "Request a call", cta2: "How the pilot runs",
+    cap: "A two-axis robot arm following a planned path. The joint angles are computed in your browser in real time.",
+    p_h: "A pilot project in under two months",
+    p_i: "We do not model the whole plant in a first project. We start with the one station where training takes longest or where a mistake costs the most, and we deliver the working application in under two months. At the end of the pilot you have measured results, and you decide on a wider rollout from that data.",
+    s1h: "Discovery", s1t: "We study the station on site and agree the training scenario and the success criteria with you.",
+    s2h: "Modelling", s2t: "We prepare the 3D model of the station and its work steps. If you have CAD data, the model is built from it.",
+    s3h: "Scenario", s3t: "We build the standard workflow, the common operator errors and the emergency procedures into the simulation.",
+    s4h: "Site trial", s4t: "Your operators use the application. Task time and error count are recorded and reported for each operator.",
+    d_h: "What you receive",
+    d1: "A training application that runs on a VR headset or a desktop screen",
+    d2: "A results report with task times and error records per operator",
+    d3: "An installation and user guide, and one hands-on session for your trainers",
+    a_h: "Services",
+    a1h: "Simulation and digital twins", a1t: "Modelling at the scale of a line, a cell or a single machine. A new layout or process change is tested virtually before any investment is made.",
+    a2h: "Virtual and augmented reality", a2t: "Applications for operator training, maintenance instructions and remote support. We support Meta Quest and similar headsets.",
+    a3h: "Robotics software", a3t: "ROS 2 control software, robot arm programming and safety layers for robots that share a workspace with people.",
+    a4h: "AI and testing", a4t: "Integration of language-model tools with your existing systems, and safety testing of the robot code these tools generate.",
+    h_h: "About",
+    h_p1: "Devinim Labs is an engineering studio run by Dr Yunus Emre Çoğurcu. He completed his PhD at the University of Sheffield in 2024, on augmented reality for safe human-robot collaboration, and then worked as a postdoctoral researcher at the Norwegian University of Science and Technology (NTNU).",
+    h_p2: "He teaches in the Department of Computer Engineering at Çukurova University, where he leads the Hybrid Reality and Robotics Research Lab. The studio is based in Adana, Türkiye.",
+    r_h: "From the research record",
+    r1: "Remote operation of a robot arm through a VR headset",
+    r2: "Digital twin visualisations for a robot that works in physical contact with a person",
+    r3: "A special-education application for Meta Quest 3",
+    c_h: "Contact",
+    c_i: "Describe your station and the training difficulty in a few sentences. We reply within two working days and arrange a twenty-minute introductory call.",
+    c_n: "The introductory call is free and carries no obligation.",
+    foot: "Devinim Labs, Adana, Türkiye"
+  };
+  var META = {
+    tr: { desc: "Devinim Labs, üretim hatları ve robot hücreleri için simülasyon ve sanal gerçeklik tabanlı eğitim yazılımı geliştirir.",
+          aria: "İki eksenli bir robot kolunun sekiz biçimli bir yolu izlediği çizim", nav: "Sayfa bölümleri", btn: "English", btnLang: "en" },
+    en: { desc: "Devinim Labs builds simulation and virtual reality training software for production lines and robot cells.",
+          aria: "Drawing of a two-axis robot arm following a figure-eight path", nav: "Page sections", btn: "Türkçe", btnLang: "tr" }
+  };
+  var nodes = document.querySelectorAll('[data-i18n]');
+  var TR = {};
+  for (var i = 0; i < nodes.length; i++) TR[nodes[i].getAttribute('data-i18n')] = nodes[i].textContent;
+  var btn = document.getElementById('dil');
+  var current = 'tr';
+
+  function setLang(lang) {
+    current = lang === 'en' ? 'en' : 'tr';
+    var dict = current === 'en' ? EN : TR;
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute('data-i18n');
+      if (dict[k]) nodes[i].textContent = dict[k];
+    }
+    var m = META[current];
+    document.documentElement.lang = current;
+    var d = document.querySelector('meta[name="description"]');
+    if (d) d.setAttribute('content', m.desc);
+    document.getElementById('kol').setAttribute('aria-label', m.aria);
+    document.getElementById('menu').setAttribute('aria-label', m.nav);
+    btn.textContent = m.btn;
+    btn.setAttribute('lang', m.btnLang);
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem('devinim-dil'); } catch (e) {}
+  if (saved !== 'tr' && saved !== 'en') {
+    var nav = (navigator.language || 'tr').toLowerCase();
+    saved = nav.indexOf('tr') === 0 ? 'tr' : 'en';
+  }
+  if (saved === 'en') setLang('en');
+
+  btn.addEventListener('click', function () {
+    setLang(current === 'tr' ? 'en' : 'tr');
+    try { localStorage.setItem('devinim-dil', current); } catch (e) {}
+  });
+})();
+</script>
+
+<script>
+(function () {
+  var canvas = document.getElementById('kol');
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var size = 0, dpr = 1, colors = {};
+  var trail = [];
+
+  function readColors() {
+    var cs = getComputedStyle(document.documentElement);
+    colors.ink = cs.getPropertyValue('--ink').trim() || '#16211F';
+    colors.line = cs.getPropertyValue('--line').trim() || '#D3DAD7';
+    colors.accent = cs.getPropertyValue('--accent').trim() || '#0B6B5C';
+    colors.surface = cs.getPropertyValue('--surface').trim() || '#FFFFFF';
+  }
+
+  function resize() {
+    var w = canvas.clientWidth;
+    if (!w) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    size = w;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(w * dpr);
+    trail = [];
+    readColors();
+    if (reduce) draw(1.1, true);
+  }
+
+  function target(t) {
+    return {
+      x: size * 0.5 + size * 0.27 * Math.sin(t),
+      y: size * 0.36 + size * 0.14 * Math.sin(2 * t)
+    };
+  }
+
+  function draw(t, still) {
+    var s = size;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, s, s);
+
+    // Reference grid
+    ctx.fillStyle = colors.line;
+    var step = s / 12;
+    for (var gx = 1; gx < 12; gx++) {
+      for (var gy = 1; gy < 12; gy++) {
+        ctx.fillRect(gx * step - 0.75, gy * step - 0.75, 1.5, 1.5);
+      }
+    }
+
+    // Planned path
+    ctx.beginPath();
+    for (var i = 0; i <= 120; i++) {
+      var p = target((i / 120) * Math.PI * 2);
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    }
+    ctx.setLineDash([3, 6]);
+    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = colors.line;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Inverse kinematics for two equal links
+    var bx = s * 0.5, by = s * 0.84, L = s * 0.36;
+    var tg = target(t);
+    var dx = tg.x - bx, dy = tg.y - by;
+    var d = Math.min(Math.max(Math.sqrt(dx * dx + dy * dy), 1), 2 * L - 0.5);
+    var c2 = (d * d - 2 * L * L) / (2 * L * L);
+    var a2 = Math.acos(Math.max(-1, Math.min(1, c2)));
+    var a1 = Math.atan2(dy, dx) - Math.atan2(L * Math.sin(a2), L + L * Math.cos(a2));
+    var ex = bx + L * Math.cos(a1), ey = by + L * Math.sin(a1);
+    var tx = ex + L * Math.cos(a1 + a2), ty = ey + L * Math.sin(a1 + a2);
+
+    // Travelled path
+    if (still) {
+      trail = [];
+      for (var k = 60; k >= 0; k--) trail.push(target(t - k * 0.025));
+    } else {
+      trail.push({ x: tx, y: ty });
+      if (trail.length > 90) trail.shift();
+    }
+    if (trail.length > 1) {
+      ctx.beginPath();
+      ctx.moveTo(trail[0].x, trail[0].y);
+      for (var j = 1; j < trail.length; j++) ctx.lineTo(trail[j].x, trail[j].y);
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = colors.accent;
+      ctx.stroke();
+    }
+
+    // Base plate
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bx - s * 0.11, by + s * 0.045);
+    ctx.lineTo(bx + s * 0.11, by + s * 0.045);
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx, by + s * 0.045);
+    ctx.stroke();
+
+    // Links
+    ctx.lineWidth = Math.max(4, s * 0.016);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(ex, ey);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+
+    // Joints
+    var r = Math.max(5, s * 0.019);
+    [[bx, by], [ex, ey]].forEach(function (pt) {
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], r, 0, Math.PI * 2);
+      ctx.fillStyle = colors.surface;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = colors.ink;
+      ctx.stroke();
+    });
+    ctx.beginPath();
+    ctx.arc(tx, ty, r * 0.8, 0, Math.PI * 2);
+    ctx.fillStyle = colors.accent;
+    ctx.fill();
+  }
+
+  resize();
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+  else window.addEventListener('resize', resize);
+
+  var themeWatch = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  if (themeWatch && themeWatch.addEventListener) {
+    themeWatch.addEventListener('change', function () { readColors(); if (reduce) draw(1.1, true); });
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function () { readColors(); if (reduce) draw(1.1, true); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  if (!reduce) {
+    var start = null;
+    function frame(now) {
+      if (start === null) start = now;
+      if (size) draw(((now - start) / 1000) * 0.55, false);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+})();
+</script>
+</body>
+</html>
